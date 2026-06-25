@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<meta name="description" content="لوحة تحكم أكاديمية العراق الرياضية">
+<title>لوحة التحكم | أكاديمية العراق</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+tailwind.config = {
+    darkMode: 'class',
+    theme: {
+        extend: {
+            fontFamily: { sans: ['Cairo', 'Inter', 'sans-serif'] },
+            colors: {
+                brand: { 50:'#e8f5e9',100:'#c8e6c9',200:'#a5d6a7',300:'#81c784',400:'#66bb6a',500:'#4caf50',600:'#43a047',700:'#388e3c',800:'#2e7d32',900:'#1b5e20' },
+                dark: { 900:'#0f172a',800:'#1e293b',700:'#334155',600:'#475569' },
+                accent: 'var(--primary)',
+                gold: 'var(--accent)',
+                danger: 'var(--danger)'
+            }
+        }
+    }
+}
+</script>
+<style>
+/* ===== DARK MODE (Night) - Deep Ocean + Teal ===== */
+:root {
+    --primary: #2dd4bf;
+    --primary-dark: #14b8a6;
+    --primary-glow: rgba(45, 212, 191, 0.25);
+    --primary-soft: rgba(45, 212, 191, 0.12);
+    --secondary: #38bdf8;
+    --secondary-soft: rgba(56, 189, 248, 0.1);
+    --accent: #fbbf24;
+    --accent-soft: rgba(251, 191, 36, 0.12);
+    --bg: #0f172a;
+    --bg-elevated: #1e293b;
+    --bg-card: #1e293b;
+    --surface: rgba(30, 41, 59, 0.8);
+    --surface-hover: rgba(30, 41, 59, 0.95);
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --text-muted: #64748b;
+    --border: rgba(148, 163, 184, 0.1);
+    --border-hover: rgba(45, 212, 191, 0.3);
+    --shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    --shadow-primary: 0 8px 32px rgba(45, 212, 191, 0.15);
+    --card-bg: rgba(30, 41, 59, 0.7);
+    --input-bg: #1e293b;
+    --input-border: rgba(148, 163, 184, 0.15);
+    --danger: #f87171;
+    --success: #34d399;
+    --warning: #fbbf24;
+    --info: #60a5fa;
+    --chart-grid: rgba(148, 163, 184, 0.08);
+    --chart-text: #94a3b8;
+    --scroll: #334155;
+    --scroll-hover: var(--primary);
+    --gradient-start: #2dd4bf;
+    --gradient-mid: #38bdf8;
+    --gradient-end: #fbbf24;
+}
+
+/* ===== LIGHT MODE (Day) - Soft Sky + Teal ===== */
+[data-theme="light"] {
+    --primary: #0d9488;
+    --primary-dark: #0f766e;
+    --primary-glow: rgba(13, 148, 136, 0.2);
+    --primary-soft: rgba(13, 148, 136, 0.08);
+    --secondary: #0284c7;
+    --secondary-soft: rgba(2, 132, 199, 0.08);
+    --accent: #d97706;
+    --accent-soft: rgba(217, 119, 6, 0.08);
+    --bg: #f8fafc;
+    --bg-elevated: #ffffff;
+    --bg-card: #f1f5f9;
+    --surface: rgba(255, 255, 255, 0.9);
+    --surface-hover: rgba(255, 255, 255, 0.98);
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    --border: rgba(148, 163, 184, 0.2);
+    --border-hover: rgba(13, 148, 136, 0.35);
+    --shadow: 0 8px 32px rgba(0, 0, 0, 0.06);
+    --shadow-primary: 0 8px 32px rgba(13, 148, 136, 0.12);
+    --card-bg: rgba(255, 255, 255, 0.8);
+    --input-bg: #f8fafc;
+    --input-border: rgba(148, 163, 184, 0.25);
+    --danger: #dc2626;
+    --success: var(--primary-dark);
+    --warning: #d97706;
+    --info: #2563eb;
+    --chart-grid: rgba(148, 163, 184, 0.12);
+    --chart-text: #475569;
+    --scroll: #cbd5e1;
+    --scroll-hover: var(--primary);
+    --gradient-start: #0d9488;
+    --gradient-mid: #0284c7;
+    --gradient-end: #d97706;
+}
+
+body {
+    font-family: 'Cairo', 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    overflow-x: hidden;
+    transition: background 0.5s ease, color 0.5s ease;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.glass {
+    background: var(--surface);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border: 1px solid var(--border);
+    transition: border-color 0.3s, background 0.3s, box-shadow 0.3s;
+}
+.glass:hover { border-color: var(--border-hover); }
+
+.gradient-text {
+    background: linear-gradient(135deg, var(--gradient-start), var(--gradient-mid), var(--gradient-end));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-size: 200% auto;
+    animation: gradientShift 5s ease infinite;
+}
+@keyframes gradientShift { 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: white;
+    font-weight: 700;
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    border: none;
+    letter-spacing: 0.02em;
+}
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-primary);
+    filter: brightness(1.08);
+}
+.btn-primary:active { transform: translateY(0) scale(0.98); }
+
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--primary-glow);
+    border-color: var(--primary) !important;
+}
+
+input, select, textarea {
+    background: var(--input-bg) !important;
+    border: 1px solid var(--input-border) !important;
+    color: var(--text-primary) !important;
+    transition: all 0.3s ease;
+}
+input::placeholder, textarea::placeholder { color: var(--text-muted) !important; }
+
+.sidebar-item {
+    transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+    border-radius: 12px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+.sidebar-item::before {
+    content:'';
+    position:absolute;
+    right:0; top:0; bottom:0;
+    width:0;
+    background: var(--primary);
+    transition: width 0.3s;
+    border-radius: 0 12px 12px 0;
+}
+.sidebar-item:hover::before, .sidebar-item.active::before { width: 4px; }
+.sidebar-item:hover, .sidebar-item.active {
+    background: var(--primary-soft);
+    color: var(--primary);
+}
+
+.table-row {
+    transition: all 0.2s;
+}
+.table-row:hover {
+    background: var(--primary-soft);
+    transform: scale(1.003);
+}
+
+.fade-in-up {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s cubic-bezier(0.16,1,0.3,1), transform 0.6s cubic-bezier(0.16,1,0.3,1);
+}
+.fade-in-up.visible { opacity: 1; transform: translateY(0); }
+
+.modal-overlay {
+    background: rgba(15, 23, 42, 0.92);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+[data-theme="light"] .modal-overlay { background: rgba(248, 250, 252, 0.92); }
+
+#three-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.4;
+}
+
+.drop-zone {
+    border: 2px dashed var(--input-border);
+    transition: all 0.3s;
+    cursor: pointer;
+}
+.drop-zone.drag-over {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--scroll-hover); }
+
+.kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--input-border);
+    font-size: 11px;
+    font-family: monospace;
+    color: var(--text-secondary);
+}
+
+.loading-screen {
+    position: fixed; inset: 0;
+    z-index: 99999;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.8s, visibility 0.8s;
+}
+.loading-screen.hidden { opacity: 0; visibility: hidden; }
+
+.loader-ring {
+    width: 60px; height: 60px;
+    border: 3px solid transparent;
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    position: relative;
+}
+.loader-ring::before {
+    content:''; position:absolute; inset: 6px;
+    border: 3px solid transparent;
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 1.5s linear infinite reverse;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+input[type="range"]input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--bg-elevated);
+    outline: none;
+}
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.4);
+    transition: transform 0.2s;
+}
+input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+input[type="range"]::-moz-range-thumb {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    border: none;
+}
+</style>
+</head>
+<body class="antialiased">
+
+<!-- Loading Screen -->
+<div id="loadingScreen" class="loading-screen">
+    <div class="loader-ring mb-6"></div>
+    <div class="text-xl font-black gradient-text">لوحة التحكم</div>
+    <div class="mt-2 text-sm" style="color: var(--text-muted)">أكاديمية العراق الرياضية</div>
+</div>
+
+<!-- Three.js Background -->
+<canvas id="three-canvas"></canvas>
+
+
+
+<!-- Theme Toggle -->
+<button id="themeToggle" onclick="toggleTheme()" class="fixed bottom-6 left-6 z-50 w-11 h-11 rounded-full glass flex items-center justify-center transition-all" style="color: var(--accent); border-color: var(--border);" title="تبديل الوضع">
+    <i class="fas fa-moon" id="themeIcon"></i>
+</button>
+
+<!-- Keyboard Shortcuts Help -->
+<div id="shortcutsModal" class="fixed inset-0 z-[100] hidden items-center justify-center modal-overlay">
+    <div class="relative glass rounded-3xl max-w-lg w-full p-8 border shadow-2xl" style="border-color: var(--border-hover);">
+        <button onclick="closeShortcuts()" class="absolute top-4 left-4 w-8 h-8 rounded-full flex items-center justify-center transition-colors" style="background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text-primary);" onmouseenter="this.style.borderColor='var(--accent)'" onmouseleave="this.style.borderColor='var(--border)'">
+            <i class="fas fa-times"></i>
+        </button>
+        <h3 class="text-xl font-bold mb-6"><i class="fas fa-keyboard ml-2" style="color: var(--accent)"></i>اختصارات لوحة المفاتيح</h3>
+        <div class="space-y-3 text-sm">
+            <div class="flex justify-between items-center py-2 border-b" style="border-color: var(--border)"><span style="color: var(--text-secondary)">البحث السريع</span><div class="flex gap-1"><span class="kbd">Ctrl</span><span class="kbd">K</span></div></div>
+            <div class="flex justify-between items-center py-2 border-b" style="border-color: var(--border)"><span style="color: var(--text-secondary)">إضافة لاعب جديد</span><div class="flex gap-1"><span class="kbd">Ctrl</span><span class="kbd">N</span></div></div>
+            <div class="flex justify-between items-center py-2 border-b" style="border-color: var(--border)"><span style="color: var(--text-secondary)">حفظ النموذج</span><div class="flex gap-1"><span class="kbd">Ctrl</span><span class="kbd">S</span></div></div>
+            <div class="flex justify-between items-center py-2 border-b" style="border-color: var(--border)"><span style="color: var(--text-secondary)">تبديل الوضع</span><div class="flex gap-1"><span class="kbd">Ctrl</span><span class="kbd">D</span></div></div>
+            <div class="flex justify-between items-center py-2 border-b" style="border-color: var(--border)"><span style="color: var(--text-secondary)">تصدير البيانات</span><div class="flex gap-1"><span class="kbd">Ctrl</span><span class="kbd">E</span></div></div>
+            <div class="flex justify-between items-center py-2"><span style="color: var(--text-secondary)">عرض الاختصارات</span><div class="flex gap-1"><span class="kbd">?</span></div></div>
+        </div>
+    </div>
+</div>
+
+<!-- ================= LOGIN SCREEN ================= -->
+<div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-overlay">
+    <div class="glass rounded-3xl p-8 md:p-12 max-w-md w-full border shadow-2xl fade-in-up visible" style="border-color: var(--border-hover);">
+        <div class="text-center mb-8">
+            <div class="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center mb-4 shadow-lg" style="background: linear-gradient(135deg, var(--accent), var(--primary-dark));">
+                <i class="fas fa-shield-alt text-white text-2xl"></i>
+            </div>
+            <h2 class="text-2xl font-black">لوحة تحكم المدير</h2>
+            <p class="text-sm mt-2" style="color: var(--text-muted)">أكاديمية العراق الرياضية</p>
+        </div>
+        <form onsubmit="handleLogin(event)" class="space-y-4">
+            <div>
+                <label class="block text-sm font-bold mb-2" style="color: var(--text-secondary)">اسم المستخدم</label>
+                <input type="text" id="adminUser" value="admin" class="w-full px-4 py-3 rounded-xl transition-all">
+            </div>
+            <div>
+                <label class="block text-sm font-bold mb-2" style="color: var(--text-secondary)">كلمة المرور</label>
+                <input type="password" id="adminPass" value="iraq2026" class="w-full px-4 py-3 rounded-xl transition-all">
+            </div>
+            <button type="submit" class="btn-primary w-full py-3 rounded-xl font-bold text-lg">
+                <i class="fas fa-sign-in-alt ml-2"></i>دخول
+            </button>
+        </form>
+        <div class="mt-6 text-center">
+            <a href="index.html" class="text-sm transition-colors" style="color: var(--text-muted)" onmouseenter="this.style.color='var(--accent)'" onmouseleave="this.style.color='var(--text-muted)'">
+                <i class="fas fa-arrow-right ml-1"></i>العودة للموقع
+            </a>
+        </div>
+        <p class="text-center text-xs mt-4" style="color: var(--text-muted)">الافتراضي: admin / iraq2026</p>
+    </div>
+</div>
+
+<!-- ================= DASHBOARD APP ================= -->
+<div id="dashboardApp" class="hidden fixed inset-0 z-40 flex" style="background: var(--bg);">
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="w-72 h-full glass border-l flex flex-col transition-transform duration-300 fixed md:relative right-0 z-50 translate-x-full md:translate-x-0" style="border-color: var(--border);">
+        <div class="p-6 border-b" style="border-color: var(--border);">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, var(--accent), var(--primary-dark));">
+                    <i class="fas fa-futbol text-white"></i>
+                </div>
+                <div>
+                    <h2 class="font-black text-lg">لوحة التحكم</h2>
+                    <p class="text-xs" style="color: var(--text-muted)">أكاديمية العراق</p>
+                </div>
+            </div>
+        </div>
+        <nav class="flex-1 p-4 space-y-1 overflow-y-auto">
+            <button onclick="switchTab('overview')" class="sidebar-item active w-full text-right px-4 py-3 flex items-center gap-3 text-sm font-bold" data-tab="overview" style="color: var(--text-secondary);">
+                <i class="fas fa-chart-pie w-5 text-center"></i>نظرة عامة
+            </button>
+            <button onclick="switchTab('players')" class="sidebar-item w-full text-right px-4 py-3 flex items-center gap-3 text-sm font-bold" data-tab="players" style="color: var(--text-secondary);">
+                <i class="fas fa-users w-5 text-center"></i>إدارة اللاعبين
+            </button>
+            <button onclick="switchTab('add')" class="sidebar-item w-full text-right px-4 py-3 flex items-center gap-3 text-sm font-bold" data-tab="add" style="color: var(--text-secondary);">
+                <i class="fas fa-user-plus w-5 text-center"></i>إضافة لاعب
+            </button>
+            <button onclick="switchTab('site')" class="sidebar-item w-full text-right px-4 py-3 flex items-center gap-3 text-sm font-bold" data-tab="site" style="color: var(--text-secondary);">
+                <i class="fas fa-globe w-5 text-center"></i>إعدادات الموقع
+            </button>
+            <button onclick="switchTab('settings')" class="sidebar-item w-full text-right px-4 py-3 flex items-center gap-3 text-sm font-bold" data-tab="settings" style="color: var(--text-secondary);">
+                <i class="fas fa-cog w-5 text-center"></i>إعدادات متقدمة
+            </button>
+        </nav>
+        <div class="p-4 border-t space-y-2" style="border-color: var(--border);">
+            <div class="px-4 py-2 rounded-lg text-xs" style="background: var(--bg-elevated); color: var(--text-muted);">
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="w-2 h-2 rounded-full animate-pulse" style="background: var(--success)"></span>
+                    <span>متصل</span>
+                </div>
+                <div id="dbStatus">LocalStorage: جاهز</div>
+            </div>
+            <a href="index.html" target="_blank" class="w-full px-4 py-3 rounded-xl transition-all text-sm font-bold flex items-center gap-3" style="background: var(--bg-elevated); color: var(--text-muted);" onmouseenter="this.style.color='var(--text-primary)'" onmouseleave="this.style.color='var(--text-muted)'">
+                <i class="fas fa-external-link-alt w-5 text-center"></i>عرض الموقع
+            </a>
+            <button onclick="logout()" class="w-full px-4 py-3 rounded-xl transition-all text-sm font-bold flex items-center gap-3" style="background: rgba(239, 68, 68, 0.08); color: var(--danger);" onmouseenter="this.style.background='rgba(239,68,68,0.15)'" onmouseleave="this.style.background='rgba(239,68,68,0.08)'">
+                <i class="fas fa-sign-out-alt w-5 text-center"></i>تسجيل الخروج
+            </button>
+        </div>
+    </aside>
+
+    <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 z-40 hidden md:hidden" style="background: rgba(0,0,0,0.5);"></div>
+
+    <!-- Main Content -->
+    <main class="flex-1 h-full overflow-y-auto relative z-10">
+        <header class="sticky top-0 z-30 glass border-b px-6 py-4 flex items-center justify-between" style="border-color: var(--border);">
+            <div class="flex items-center gap-4">
+                <button onclick="toggleSidebar()" class="md:hidden text-xl" style="color: var(--accent)"><i class="fas fa-bars"></i></button>
+                <h2 id="pageTitle" class="text-xl font-black">نظرة عامة</h2>
+            </div>
+            <div class="flex items-center gap-4">
+                <button onclick="toggleShortcuts()" class="hidden md:flex w-9 h-9 rounded-lg glass items-center justify-center transition-colors" style="border: 1px solid var(--border); color: var(--text-muted);" onmouseenter="this.style.color='var(--accent)'" onmouseleave="this.style.color='var(--text-muted)'" title="اختصارات">
+                    <i class="fas fa-keyboard text-sm"></i>
+                </button>
+                <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold" style="background: var(--accent-soft); color: var(--accent);">
+                    <span class="w-2 h-2 rounded-full animate-pulse" style="background: var(--accent)"></span>
+                    متصل
+                </div>
+                <div class="w-9 h-9 rounded-full flex items-center justify-center text-white font-bold text-sm" style="background: linear-gradient(135deg, var(--accent), var(--primary-dark));">A</div>
+            </div>
+        </header>
+
+        <div class="p-6 max-w-7xl mx-auto">
+
+            <!-- ===== OVERVIEW TAB ===== -->
+            <div id="tab-overview" class="tab-content">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+                    <div class="glass rounded-2xl p-6 border-r-4 fade-in-up" data-animate style="border-right-color: var(--accent);">
+                        <div class="flex justify-between items-start mb-2">
+                            <div><p class="text-sm" style="color: var(--text-muted)">إجمالي اللاعبين</p><h3 class="text-3xl font-black mt-1" style="color: var(--accent)" id="ovTotal">0</h3></div>
+                            <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background: var(--accent-soft); color: var(--accent);"><i class="fas fa-users"></i></div>
+                        </div>
+                    </div>
+                    <div class="glass rounded-2xl p-6 border-r-4 fade-in-up" data-animate style="transition-delay:0.1s; border-right-color: var(--primary-dark);">
+                        <div class="flex justify-between items-start mb-2">
+                            <div><p class="text-sm" style="color: var(--text-muted)">الفئات العمرية</p><h3 class="text-3xl font-black mt-1" style="color: var(--primary-dark);" id="ovCats">0</h3></div>
+                            <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background: rgba(5, 150, 105, 0.1); color: var(--primary-dark);"><i class="fas fa-layer-group"></i></div>
+                        </div>
+                    </div>
+                    <div class="glass rounded-2xl p-6 border-r-4 fade-in-up" data-animate style="transition-delay:0.2s; border-right-color: var(--gold);">
+                        <div class="flex justify-between items-start mb-2">
+                            <div><p class="text-sm" style="color: var(--text-muted)">متوسط العمر</p><h3 class="text-3xl font-black mt-1" style="color: var(--gold)" id="ovAvgAge">0</h3></div>
+                            <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background: rgba(245, 158, 11, 0.1); color: var(--gold);"><i class="fas fa-birthday-cake"></i></div>
+                        </div>
+                    </div>
+                    <div class="glass rounded-2xl p-6 border-r-4 fade-in-up" data-animate style="transition-delay:0.3s; border-right-color: #818cf8;">
+                        <div class="flex justify-between items-start mb-2">
+                            <div><p class="text-sm" style="color: var(--text-muted)">آخر تحديث</p><h3 class="text-lg font-black mt-1" style="color: #818cf8;" id="ovLastUpdate">--:--</h3></div>
+                            <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background: rgba(139, 92, 246, 0.1); color: #818cf8;"><i class="fas fa-clock"></i></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid lg:grid-cols-3 gap-6 mb-8">
+                    <div class="lg:col-span-2 glass rounded-2xl p-6 fade-in-up" data-animate>
+                        <h3 class="font-bold mb-4 flex items-center gap-2"><i class="fas fa-chart-bar" style="color: var(--accent)"></i>توزيع اللاعبين حسب الفئة</h3>
+                        <div class="h-64 flex items-center justify-center" id="barChartContainer"><canvas id="chartBar"></canvas></div>
+                        <div id="emptyBarMsg" class="hidden text-center py-12" style="color: var(--text-muted)"><i class="fas fa-chart-bar text-4xl mb-3"></i><p>لا توجد بيانات لعرضها</p></div>
+                    </div>
+                    <div class="glass rounded-2xl p-6 fade-in-up" data-animate style="transition-delay:0.1s">
+                        <h3 class="font-bold mb-4 flex items-center gap-2"><i class="fas fa-chart-pie" style="color: var(--accent)"></i>المراكز</h3>
+                        <div class="h-64 flex items-center justify-center" id="doughnutChartContainer"><canvas id="chartDoughnut"></canvas></div>
+                        <div id="emptyDoughnutMsg" class="hidden text-center py-12" style="color: var(--text-muted)"><i class="fas fa-chart-pie text-4xl mb-3"></i><p>لا توجد بيانات</p></div>
+                    </div>
+                </div>
+
+                <div class="glass rounded-2xl p-6 fade-in-up" data-animate style="transition-delay:0.2s">
+                    <h3 class="font-bold mb-4 flex items-center gap-2"><i class="fas fa-star" style="color: var(--accent)"></i>أحدث اللاعبين المضافين</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="recentPlayers">
+                        <div class="col-span-full text-center py-12" style="color: var(--text-muted)"><i class="fas fa-inbox text-4xl mb-3"></i><p>لم يتم إضافة أي لاعبين بعد</p><button onclick="switchTab('add')" class="mt-4 text-sm font-bold" style="color: var(--accent)">أضف أول لاعب</button></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== PLAYERS LIST TAB ===== -->
+            <div id="tab-players" class="tab-content hidden">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+                    <div class="relative flex-1 max-w-md w-full">
+                        <input type="text" id="dashSearch" oninput="renderTable()" placeholder="بحث في اللاعبين... (Ctrl+K)"
+                            class="w-full px-4 py-3 pr-10 rounded-xl transition-all">
+                        <i class="fas fa-search absolute right-3 top-1/2 -translate-y-1/2" style="color: var(--text-muted)"></i>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="switchTab('add')" class="btn-primary px-6 py-3 rounded-xl font-bold whitespace-nowrap"><i class="fas fa-plus ml-2"></i>إضافة لاعب</button>
+                        <button onclick="bulkDelete()" id="bulkDeleteBtn" class="hidden px-4 py-3 rounded-xl glass font-bold whitespace-nowrap text-sm transition-all" style="border: 1px solid rgba(239,68,68,0.3); color: var(--danger);">
+                            <i class="fas fa-trash ml-2"></i>حذف المحدد
+                        </button>
+                    </div>
+                </div>
+                <div class="glass rounded-2xl overflow-hidden border" style="border-color: var(--border);">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right">
+                            <thead class="text-xs uppercase" style="background: var(--bg-elevated); color: var(--text-muted);">
+                                <tr>
+                                    <th class="px-4 py-4"><input type="checkbox" id="selectAll" onchange="toggleSelectAll()" class="w-4 h-4 rounded" style="accent-color: var(--accent);"></th>
+                                    <th class="px-6 py-4 font-bold cursor-pointer hover:text-accent transition-colors" onclick="sortTable('name')">اللاعب <i class="fas fa-sort mr-1" style="color: var(--text-muted)"></i></th>
+                                    <th class="px-6 py-4 font-bold cursor-pointer hover:text-accent transition-colors" onclick="sortTable('category')">الفئة <i class="fas fa-sort mr-1" style="color: var(--text-muted)"></i></th>
+                                    <th class="px-6 py-4 font-bold cursor-pointer hover:text-accent transition-colors" onclick="sortTable('position')">المركز <i class="fas fa-sort mr-1" style="color: var(--text-muted)"></i></th>
+                                    <th class="px-6 py-4 font-bold cursor-pointer hover:text-accent transition-colors" onclick="sortTable('age')">العمر <i class="fas fa-sort mr-1" style="color: var(--text-muted)"></i></th>
+                                    <th class="px-6 py-4 font-bold">الطول</th>
+                                    <th class="px-6 py-4 font-bold">القدم</th>
+                                    <th class="px-6 py-4 font-bold text-center">الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody" class="divide-y text-sm" style="border-color: var(--border);"></tbody>
+                        </table>
+                    </div>
+                    <div id="emptyTableMsg" class="hidden text-center py-16">
+                        <i class="fas fa-inbox text-5xl mb-4" style="color: var(--text-muted); opacity: 0.5;"></i>
+                        <p class="text-lg" style="color: var(--text-muted)">لا يوجد لاعبين مسجلين</p>
+                        <button onclick="switchTab('add')" class="mt-4 btn-primary px-6 py-2 rounded-xl text-sm font-bold">إضافة لاعب جديد</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== ADD PLAYER TAB ===== -->
+            <div id="tab-add" class="tab-content hidden">
+                <div class="max-w-4xl mx-auto">
+                    <div class="glass rounded-2xl p-6 md:p-8 border fade-in-up" data-animate style="border-color: var(--border-hover);">
+                        <h3 class="text-xl font-bold mb-6 flex items-center gap-2"><i class="fas fa-user-plus" style="color: var(--accent)"></i><span id="formTitle">إضافة لاعب جديد</span></h3>
+                        <form onsubmit="savePlayer(event)" class="space-y-6">
+                            <input type="hidden" id="editId">
+                            <div class="grid md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-bold mb-2" style="color: var(--text-secondary)">الاسم الكامل <span style="color: var(--danger)">*</span></label>
+                                    <input type="text" id="pName" required class="w-full px-4 py-3 rounded-xl transition-all" placeholder="محمد رضا علاء">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold mb-2" style="color: var(--text-secondary)">الفئة العمرية <span style="color: var(--danger)">*</span></label>
+                                    <select id="pCategory" required class="w-full px-4 py-3 rounded-xl transition-all">
+                                        <option value="U8">تحت 8 سنوات (U8)</option>
+                                        <option value="U12">تحت 12 سنة (U12)</option>
+                                        <option value="U16">تحت 16 سنة (U16)</option>
+                                        <option value="U18">تحت 18 سنة (U18)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="grid md:grid-cols-3 gap-6">
+                                <div>
+                                    <label class="block text-sm font-bold mb-2" style="color: var(--text-secondary)">العمر <span style="color: var(--danger)">*</span></label>
+                                    <input type="number" id="pAge" required min="5" max="25" class="w-full px-4 py-3 rounded-xl transition-all" placeholder="11">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold mb-2" style="color: var(--text-secondary)">الطول (سم) <span style="color: var(--danger)">*</span></label>
+                                    <input type="number" id="pHeight" required min="100" max="220" class="w-full px-4 py-3 rounded-xl transition-all" placeholder="162">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold mb-2" style="color: var(--text-secondary)">القدم المفضلة <span style="color: var(--danger)">*</span></label>
+                                    <select id="pFoot" required class="w-full px-4 py-3 rounded-xl transition-all">
+                                        <option value="اليمين">اليمين</option>
+                                        <option value="اليسار">اليسار</option>
+                                        <option value="كلتا القدمين">كلتا القدمين</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold mb-2" style="color: var(--text-secondary)">المركز <span style="color: var(--danger)">*</span></label>
+                                <select id="pPosition" required class="w-full px-4 py-3 rounded-xl transition-all">
+                                    <option value="حارس مرمى">حارس مرمى</option>
+                                    <option value="مدافع">مدافع</option>
+                                    <option value="وسط">وسط</option>
+                                    <option value="مهاجم">مهاجم</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold mb-2" style="color: var(--text-secondary)">الصورة الشخصية</label>
+                                <div id="dropZone" class="drop-zone rounded-2xl p-8 text-center transition-all" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)" onclick="document.getElementById('pImage').click()">
+                                    <input type="file" id="pImage" accept="image/*" onchange="previewImage(this)" class="hidden">
+                                    <div id="uploadContent">
+                                        <i class="fas fa-cloud-upload-alt text-4xl mb-3" style="color: var(--text-muted)"></i>
+                                        <p class="font-bold mb-1" style="color: var(--text-secondary)">اسحب الصورة هنا أو انقر للاختيار</p>
+                                        <p class="text-xs" style="color: var(--text-muted)">يدعم JPG, PNG, WEBP حتى 5MB</p>
+                                    </div>
+                                    <div id="imgPreviewBox" class="hidden">
+                                        <img id="imgPreview" class="max-h-40 mx-auto rounded-xl mb-3 object-cover">
+                                        <p class="text-sm font-bold" style="color: var(--accent)" id="fileLabel">صورة محملة</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold mb-3" style="color: var(--text-secondary)">المهارات (0-100)</label>
+                                <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                                    <div><label class="text-xs mb-1 block" style="color: var(--text-muted)">السرعة</label><input type="range" id="skSpeed" value="70" min="0" max="100" oninput="document.getElementById('skSpeedVal').textContent=this.value"><div class="text-center font-bold mt-1" style="color: var(--accent)" id="skSpeedVal">70</div></div>
+                                    <div><label class="text-xs mb-1 block" style="color: var(--text-muted)">التمرير</label><input type="range" id="skPass" value="70" min="0" max="100" oninput="document.getElementById('skPassVal').textContent=this.value"><div class="text-center font-bold mt-1" style="color: var(--accent)" id="skPassVal">70</div></div>
+                                    <div><label class="text-xs mb-1 block" style="color: var(--text-muted)">المراوغة</label><input type="range" id="skDribble" value="70" min="0" max="100" oninput="document.getElementById('skDribbleVal').textContent=this.value"><div class="text-center font-bold mt-1" style="color: var(--accent)" id="skDribbleVal">70</div></div>
+                                    <div><label class="text-xs mb-1 block" style="color: var(--text-muted)">الدفاع</label><input type="range" id="skDef" value="70" min="0" max="100" oninput="document.getElementById('skDefVal').textContent=this.value"><div class="text-center font-bold mt-1" style="color: var(--accent)" id="skDefVal">70</div></div>
+                                    <div><label class="text-xs mb-1 block" style="color: var(--text-muted)">البدنية</label><input type="range" id="skPhy" value="70" min="0" max="100" oninput="document.getElementById('skPhyVal').textContent=this.value"><div class="text-center font-bold mt-1" style="color: var(--accent)" id="skPhyVal">70</div></div>
+                                    <div><label class="text-xs mb-1 block" style="color: var(--text-muted)">التسديد</label><input type="range" id="skShoot" value="70" min="0" max="100" oninput="document.getElementById('skShootVal').textContent=this.value"><div class="text-center font-bold mt-1" style="color: var(--accent)" id="skShootVal">70</div></div>
+                                </div>
+                            </div>
+                            <div class="flex gap-3 pt-2">
+                                <button type="submit" class="btn-primary px-8 py-3 rounded-xl font-bold"><i class="fas fa-save ml-2"></i><span id="submitBtnText">حفظ اللاعب</span></button>
+                                <button type="button" onclick="resetForm()" class="px-8 py-3 rounded-xl glass transition-all font-bold" style="border: 1px solid var(--border); color: var(--text-secondary);" onmouseenter="this.style.borderColor='var(--border-hover)'" onmouseleave="this.style.borderColor='var(--border)'">إعادة تعيين</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== SITE SETTINGS TAB ===== -->
+            <div id="tab-site" class="tab-content hidden">
+                <div class="max-w-4xl mx-auto space-y-6">
+                    <div class="glass rounded-2xl p-6 md:p-8 border fade-in-up" data-animate style="border-color: var(--border-hover);">
+                        <h3 class="text-xl font-bold mb-6 flex items-center gap-2"><i class="fas fa-globe" style="color: var(--accent)"></i>إعدادات الموقع العام</h3>
+                        <form onsubmit="saveSiteSettings(event)" class="space-y-6">
+                            <div class="grid md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-bold mb-2" style="color: var(--text-secondary)">اسم الأكاديمية</label>
+                                    <input type="text" id="sName" required class="w-full px-4 py-3 rounded-xl transition-all" placeholder="أكاديمية العراق">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold mb-2" style="color: var(--text-secondary)">الاسم بالإنجليزية</label>
+                                    <input type="text" id="sSub" required class="w-full px-4 py-3 rounded-xl transition-all" placeholder="Iraq Football Academy">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold mb-2" style="color: var(--text-secondary)">عنوان الصفحة الرئيسية (السطر الأول)</label>
+                                <input type="text" id="sHeroTitle" required class="w-full px-4 py-3 rounded-xl transition-all" placeholder="نصنع المستقبل">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold mb-2" style="color: var(--text-secondary)">عنوان الصفحة الرئيسية (السطر الثاني)</label>
+                                <input type="text" id="sHeroSub" required class="w-full px-4 py-3 rounded-xl transition-all" placeholder="من أرض الرافدين">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold mb-2" style="color: var(--text-secondary)">وصف الصفحة الرئيسية</label>
+                                <textarea id="sHeroDesc" rows="3" required class="w-full px-4 py-3 rounded-xl transition-all resize-none" placeholder="أكاديمية العراق الرياضية هي منصة احترافية..."></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold mb-2" style="color: var(--text-secondary)">نبذة عن الأكاديمية (قسم من نحن)</label>
+                                <textarea id="sAboutDesc" rows="4" required class="w-full px-4 py-3 rounded-xl transition-all resize-none" placeholder="نحن نؤمن بأن كل طفل عراقي..."></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold mb-2" style="color: var(--text-secondary)">رقم واتساب التواصل</label>
+                                <input type="text" id="sWhatsapp" required class="w-full px-4 py-3 rounded-xl transition-all" placeholder="9647803519944">
+                                <p class="text-xs mt-1" style="color: var(--text-muted)">أدخل الرقم مع رمز الدولة بدون +</p>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold mb-2" style="color: var(--text-secondary)">رابط الصوت الترحيبي</label>
+                                <input type="url" id="sAudio" class="w-full px-4 py-3 rounded-xl transition-all" placeholder="ألصق رابط YouTube أو SoundCloud أو MP3">
+                                <div class="mt-2 p-3 rounded-lg text-xs space-y-1" style="background: var(--bg-elevated); color: var(--text-muted); border: 1px solid var(--border);">
+                                    <p><i class="fas fa-music ml-1" style="color: var(--accent)"></i> <strong>الروابط المدعومة:</strong></p>
+                                    <p>• <span style="color: var(--accent)">YouTube:</span> https://youtube.com/watch?v=xxxxx</p>
+                                    <p>• <span style="color: var(--accent)">SoundCloud:</span> https://soundcloud.com/artist/track</p>
+                                    <p>• <span style="color: var(--accent)">MP3 مباشر:</span> https://site.com/music.mp3</p>
+                                    <p class="mt-1">اتركه فارغاً لإيقاف الصوت.</p>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold mb-2" style="color: var(--text-secondary)">شعار الأكاديمية</label>
+                                <div id="logoDropZone" class="drop-zone rounded-2xl p-8 text-center transition-all cursor-pointer" ondragover="handleLogoDragOver(event)" ondragleave="handleLogoDragLeave(event)" ondrop="handleLogoDrop(event)" onclick="document.getElementById('logoInput').click()">
+                                    <input type="file" id="logoInput" accept="image/*" onchange="previewLogo(this)" class="hidden">
+                                    <div id="logoUploadContent">
+                                        <i class="fas fa-image text-4xl mb-3" style="color: var(--text-muted)"></i>
+                                        <p class="font-bold mb-1" style="color: var(--text-secondary)">اسحب الشعار هنا أو انقر للاختيار</p>
+                                        <p class="text-xs" style="color: var(--text-muted)">PNG, JPG, SVG — يفضل 512×512</p>
+                                    </div>
+                                    <div id="logoPreviewBox" class="hidden">
+                                        <img id="logoPreviewImg" class="max-h-32 mx-auto rounded-xl mb-3 object-contain">
+                                        <p class="text-sm font-bold" style="color: var(--primary)" id="logoFileLabel">شعار محمل</p>
+                                    </div>
+                                </div>
+                                <div id="logoCurrentBox" class="hidden mt-3 p-3 rounded-lg flex items-center gap-3" style="background: var(--bg-elevated); border: 1px solid var(--border);">
+                                    <img id="logoCurrentImg" class="w-12 h-12 rounded-lg object-contain">
+                                    <span class="text-sm" style="color: var(--text-muted)">الشعار الحالي</span>
+                                </div>
+                            </div>
+                            <div class="flex gap-3 pt-2">
+                                <button type="submit" class="btn-primary px-8 py-3 rounded-xl font-bold"><i class="fas fa-save ml-2"></i>حفظ الإعدادات</button>
+                                <button type="button" onclick="resetSiteSettings()" class="px-8 py-3 rounded-xl glass transition-all font-bold" style="border: 1px solid var(--border); color: var(--text-secondary);" onmouseenter="this.style.borderColor='var(--border-hover)'" onmouseleave="this.style.borderColor='var(--border)'">إعادة تعيين</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== ADVANCED SETTINGS TAB ===== -->
+            <div id="tab-settings" class="tab-content hidden">
+                <div class="max-w-2xl mx-auto space-y-6">
+                    <div class="glass rounded-2xl p-6 border fade-in-up" data-animate style="border-color: var(--border);">
+                        <h3 class="font-bold mb-4 flex items-center gap-2"><i class="fas fa-database" style="color: var(--accent)"></i>إدارة البيانات</h3>
+                        <p class="text-sm mb-4" style="color: var(--text-muted)">تصدير أو استيراد بيانات اللاعبين بصيغة JSON.</p>
+                        <div class="flex flex-wrap gap-3">
+                            <button onclick="exportData()" class="px-5 py-2.5 rounded-xl font-bold text-sm border transition-all" style="background: rgba(5, 150, 105, 0.08); color: var(--primary-dark); border-color: rgba(5, 150, 105, 0.2);" onmouseenter="this.style.background='rgba(5,150,105,0.15)'" onmouseleave="this.style.background='rgba(5,150,105,0.08)'"><i class="fas fa-download ml-2"></i>تصدير البيانات</button>
+                            <label class="px-5 py-2.5 rounded-xl font-bold text-sm border cursor-pointer transition-all" style="background: var(--accent-soft); color: var(--accent); border-color: var(--border-hover);" onmouseenter="this.style.background='rgba(16,185,129,0.15)'" onmouseleave="this.style.background='var(--accent-soft)'"><i class="fas fa-upload ml-2"></i>استيراد البيانات<input type="file" accept=".json" onchange="importData(this)" class="hidden"></label>
+                            <button onclick="clearAll()" class="px-5 py-2.5 rounded-xl font-bold text-sm border transition-all" style="background: rgba(239, 68, 68, 0.08); color: var(--danger); border-color: rgba(239, 68, 68, 0.2);" onmouseenter="this.style.background='rgba(239,68,68,0.15)'" onmouseleave="this.style.background='rgba(239,68,68,0.08)'"><i class="fas fa-trash ml-2"></i>مسح الكل</button>
+                        </div>
+                    </div>
+                    <div class="glass rounded-2xl p-6 border fade-in-up" data-animate style="transition-delay:0.1s; border-color: var(--border);">
+                        <h3 class="font-bold mb-4 flex items-center gap-2"><i class="fas fa-shield-alt" style="color: var(--accent)"></i>بيانات الدخول</h3>
+                        <div class="space-y-4">
+                            <div><label class="block text-sm font-bold mb-2" style="color: var(--text-secondary)">اسم المستخدم</label><input type="text" value="admin" disabled class="w-full px-4 py-3 rounded-xl cursor-not-allowed" style="background: var(--bg-elevated); color: var(--text-muted); border: 1px solid var(--border);"></div>
+                            <div><label class="block text-sm font-bold mb-2" style="color: var(--text-secondary)">كلمة المرور</label><input type="text" value="iraq2026" disabled class="w-full px-4 py-3 rounded-xl cursor-not-allowed" style="background: var(--bg-elevated); color: var(--text-muted); border: 1px solid var(--border);"></div>
+                            <p class="text-xs" style="color: var(--text-muted)">لتغيير بيانات الدخول، عدّل الملف admin.html مباشرة.</p>
+                        </div>
+                    </div>
+                    <div class="glass rounded-2xl p-6 border fade-in-up" data-animate style="transition-delay:0.2s; border-color: var(--border);">
+                        <h3 class="font-bold mb-4 flex items-center gap-2"><i class="fas fa-info-circle" style="color: var(--accent)"></i>حول النظام</h3>
+                        <div class="space-y-2 text-sm" style="color: var(--text-muted)">
+                            <p><i class="fas fa-check ml-2" style="color: var(--accent)"></i>الإصدار: 5.0 (عالمي)</p>
+                            <p><i class="fas fa-check ml-2" style="color: var(--accent)"></i>التخزين: IndexedDB + LocalStorage (مزدوج)</p>
+                            <p><i class="fas fa-check ml-2" style="color: var(--accent)"></i>التقنيات: Three.js, PWA, Web Speech, QR Codes</p>
+                            <p><i class="fas fa-check ml-2" style="color: var(--accent)"></i>آخر تحديث: يونيو 2026</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[300] transform translate-y-24 opacity-0 transition-all duration-500 pointer-events-none">
+    <div class="glass rounded-2xl px-6 py-4 flex items-center gap-3 shadow-2xl min-w-[300px]" style="border-color: var(--border-hover);">
+        <i id="toastIcon" class="fas fa-check-circle text-xl" style="color: var(--accent)"></i>
+        <span id="toastMsg" class="font-bold">تمت العملية بنجاح</span>
+    </div>
+</div>
+
+<script>
+
+
+// ================= DATA STORAGE (LocalStorage) =================
+function saveToLocalStorage(key, data) {
+    localStorage.setItem(key, JSON.stringify(data));
+}
+
+function getFromLocalStorage(key, defaultValue) {
+    const data = localStorage.getItem(key);
+    return data ? JSON.parse(data) : defaultValue;
+}
+
+// ================= THREE.JS BACKGROUND =================
+function initThree() {
+    const canvas = document.getElementById('three-canvas');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.z = 40;
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    const particlesGeometry = new THREE.BufferGeometry();
+    const particlesCount = 500;
+    const posArray = new Float32Array(particlesCount * 3);
+    for (let i = 0; i < particlesCount * 3; i++) posArray[i] = (Math.random() - 0.5) * 60;
+    particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+    const particlesMaterial = new THREE.PointsMaterial({ size: 0.1, color: 0x2dd4bf, transparent: true, opacity: 0.35 });
+    const particles = new THREE.Points(particlesGeometry, particlesMaterial);
+    scene.add(particles);
+
+    function animate() {
+        requestAnimationFrame(animate);
+        particles.rotation.y += 0.0002;
+        particles.rotation.x += 0.0001;
+        renderer.render(scene, camera);
+    }
+    animate();
+    window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+}
+
+// ================= THEME =================
+function toggleTheme() {
+    const html = document.documentElement;
+    const icon = document.getElementById('themeIcon');
+    if (html.getAttribute('data-theme') === 'dark') {
+        html.setAttribute('data-theme', 'light');
+        icon.className = 'fas fa-sun';
+        localStorage.setItem('theme', 'light');
+    } else {
+        html.setAttribute('data-theme', 'dark');
+        icon.className = 'fas fa-moon';
+        localStorage.setItem('theme', 'dark');
+    }
+}
+const savedTheme = localStorage.getItem('theme') || 'dark';
+document.documentElement.setAttribute('data-theme', savedTheme);
+document.getElementById('themeIcon').className = savedTheme === 'dark' ? 'fas fa-moon' : 'fas fa-sun';
+
+// ================= OFFLINE =================
+
+
+// ================= KEYBOARD SHORTCUTS =================
+function toggleShortcuts() {
+    const m = document.getElementById('shortcutsModal');
+    m.classList.toggle('hidden'); m.classList.toggle('flex');
+}
+function closeShortcuts() { document.getElementById('shortcutsModal').classList.add('hidden'); document.getElementById('shortcutsModal').classList.remove('flex'); }
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { closeShortcuts(); }
+    if (e.key === '?' && !e.ctrlKey && !e.altKey) { e.preventDefault(); toggleShortcuts(); }
+    if (e.ctrlKey && e.key === 'k') { e.preventDefault(); document.getElementById('dashSearch')?.focus(); }
+    if (e.ctrlKey && e.key === 'n') { e.preventDefault(); switchTab('add'); }
+    if (e.ctrlKey && e.key === 's') { e.preventDefault(); const activeTab = document.querySelector('.tab-content:not(.hidden)'); if (activeTab.id === 'tab-add') document.querySelector('#tab-add form').dispatchEvent(new Event('submit')); }
+    if (e.ctrlKey && e.key === 'd') { e.preventDefault(); toggleTheme(); }
+    if (e.ctrlKey && e.key === 'e') { e.preventDefault(); exportData(); }
+});
+
+// ================= INTERSECTION OBSERVER =================
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+
+// ================= AUTH =================
+function handleLogin(e) {
+    e.preventDefault();
+    const u = document.getElementById('adminUser').value;
+    const p = document.getElementById('adminPass').value;
+    if (u === 'admin' && p === 'iraq2026') {
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('dashboardApp').classList.remove('hidden');
+        switchTab('overview');
+    } else { showToast('بيانات الدخول غير صحيحة!', 'error'); }
+}
+function logout() {
+    document.getElementById('dashboardApp').classList.add('hidden');
+    document.getElementById('loginScreen').classList.remove('hidden');
+    document.getElementById('adminPass').value = '';
+}
+
+// ================= SIDEBAR =================
+function toggleSidebar() {
+    const sb = document.getElementById('sidebar');
+    const ov = document.getElementById('sidebarOverlay');
+    if (sb.classList.contains('translate-x-full')) { sb.classList.remove('translate-x-full'); ov.classList.remove('hidden'); }
+    else { sb.classList.add('translate-x-full'); ov.classList.add('hidden'); }
+}
+
+// ================= TABS =================
+function switchTab(tab) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
+    document.getElementById('tab-' + tab).classList.remove('hidden');
+    document.querySelectorAll('.sidebar-item').forEach(btn => {
+        if (btn.dataset.tab === tab) btn.classList.add('active');
+        else btn.classList.remove('active');
+    });
+    const titles = { overview: 'نظرة عامة', players: 'إدارة اللاعبين', add: 'إضافة لاعب', site: 'إعدادات الموقع', settings: 'إعدادات متقدمة' };
+    document.getElementById('pageTitle').textContent = titles[tab];
+    if (tab === 'overview') renderOverview();
+    if (tab === 'settings') loadAudioSettings();
+    if (tab === 'players') renderTable();
+    if (tab === 'site') loadSiteSettings();
+    if (window.innerWidth < 768) toggleSidebar();
+}
+
+// ================= DATA =================
+let players = [];
+let settings = {};
+let editingId = null;
+let tempImage = null;
+let chartBar = null, chartDoughnut = null;
+let sortCol = null, sortAsc = true;
+let selectedIds = new Set();
+
+function getDefaultSettings() {
+    return {
+        key: 'main',
+        whatsapp: '9647803519944',
+        siteName: 'أكاديمية العراق',
+        siteSub: 'Iraq Football Academy',
+        heroTitle: 'نصنع المستقبل',
+        heroSubtitle: 'من أرض الرافدين',
+        heroDesc: 'أكاديمية العراق الرياضية هي منصة احترافية لاكتشاف المواهب وتطويرها وفق أحدث المعايير العالمية.',
+        aboutText: 'أن نكون الصرح الرياضي الأول في العراق والمنطقة لاكتشاف وتطوير المواهب الشابة',
+        aboutDesc: 'نحن نؤمن بأن كل طفل عراقي يحمل موهبة فريدة. في أكاديمية العراق، نقدم برامج تدريبية متكاملة تشمل الجوانب البدنية والتكتيكية والذهنية، بإشراف نخبة من المدربين المعتمدين دولياً.',
+        footerSub: 'نصنع المستقبل من أرض الرافدين',
+        audioUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3',
+        audioName: 'موسيقى حماسية',
+        logo: ''
+    };
+}
+
+async function loadData() {
+    players = getFromLocalStorage('iraq_academy_players', []);
+    settings = getFromLocalStorage('iraq_academy_settings', getDefaultSettings());
+}
+
+async function persistData() {
+    saveToLocalStorage('iraq_academy_players', players);
+    saveToLocalStorage('iraq_academy_settings', settings);
+}
+
+function getInitials(name) { return name.split(' ').map(n => n[0]).join('').substring(0, 2); }
+
+// ================= OVERVIEW =================
+function renderOverview() {
+    const cats = { U8:0, U12:0, U16:0, U18:0 };
+    const poss = { 'حارس مرمى':0, 'مدافع':0, 'وسط':0, 'مهاجم':0 };
+    players.forEach(p => { if (cats[p.category] !== undefined) cats[p.category]++; if (poss[p.position] !== undefined) poss[p.position]++; });
+
+    document.getElementById('ovTotal').textContent = players.length;
+    document.getElementById('ovCats').textContent = Object.values(cats).filter(v => v > 0).length;
+    const avg = players.length ? (players.reduce((a,b) => a + b.age, 0) / players.length).toFixed(1) : 0;
+    document.getElementById('ovAvgAge').textContent = avg;
+    document.getElementById('ovLastUpdate').textContent = new Date().toLocaleTimeString('ar-IQ', {hour:'2-digit', minute:'2-digit'});
+
+    const hasData = players.length > 0;
+    document.getElementById('barChartContainer').classList.toggle('hidden', !hasData);
+    document.getElementById('emptyBarMsg').classList.toggle('hidden', hasData);
+    document.getElementById('doughnutChartContainer').classList.toggle('hidden', !hasData);
+    document.getElementById('emptyDoughnutMsg').classList.toggle('hidden', hasData);
+
+    if (chartBar) chartBar.destroy();
+    if (chartDoughnut) chartDoughnut.destroy();
+
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const gridColor = isDark ? 'rgba(148,163,184,0.06)' : 'rgba(148,163,184,0.1)';
+    const textColor = isDark ? '#94a3b8' : '#475569';
+
+    if (hasData) {
+        chartBar = new Chart(document.getElementById('chartBar'), {
+            type: 'bar',
+            data: { labels: Object.keys(cats), datasets: [{ label: 'العدد', data: Object.values(cats), backgroundColor: ['#34d399', 'var(--primary)', 'var(--accent)', '#818cf8'], borderRadius: 8, borderSkipped: false }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { ticks: { color: textColor }, grid: { color: gridColor } }, x: { ticks: { color: textColor, font: { family: 'Cairo' } }, grid: { display: false } } } }
+        });
+        chartDoughnut = new Chart(document.getElementById('chartDoughnut'), {
+            type: 'doughnut',
+            data: { labels: Object.keys(poss), datasets: [{ data: Object.values(poss), backgroundColor: ['var(--danger)', '#3b82f6', 'var(--accent)', 'var(--primary)'], borderWidth: 0 }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: textColor, font: { family: 'Cairo', size: 11 }, padding: 15 } } } }
+        });
+    }
+
+    const recentBox = document.getElementById('recentPlayers');
+    recentBox.innerHTML = '';
+    if (players.length === 0) {
+        recentBox.innerHTML = `<div class="col-span-full text-center py-12" style="color: var(--text-muted)"><i class="fas fa-inbox text-4xl mb-3"></i><p>لم يتم إضافة أي لاعبين بعد</p><button onclick="switchTab('add')" class="mt-4 text-sm font-bold" style="color: var(--accent)">أضف أول لاعب</button></div>`;
+    } else {
+        players.slice(-4).reverse().forEach(p => {
+            const div = document.createElement('div');
+            div.className = 'glass rounded-xl p-4 flex items-center gap-3 transition-all cursor-pointer hover:border-accent/30';
+            div.onclick = () => editPlayer(p.id);
+            const img = p.image ? `<img src="${p.image}" class="w-12 h-12 rounded-lg object-cover">` : `<div class="w-12 h-12 rounded-lg flex items-center justify-center font-bold text-sm" style="background: var(--bg-elevated); color: var(--accent);">${getInitials(p.name)}</div>`;
+            div.innerHTML = `${img}<div><div class="font-bold text-sm">${p.name}</div><div class="text-xs" style="color: var(--text-muted)">${p.position} · ${p.category}</div></div>`;
+            recentBox.appendChild(div);
+        });
+    }
+    document.querySelectorAll('#tab-overview [data-animate]').forEach(el => observer.observe(el));
+}
+
+// ================= TABLE =================
+function renderTable() {
+    const tbody = document.getElementById('tableBody');
+    const search = document.getElementById('dashSearch').value.toLowerCase();
+    const emptyMsg = document.getElementById('emptyTableMsg');
+    tbody.innerHTML = '';
+    let filtered = players.filter(p => p.name.toLowerCase().includes(search));
+    if (sortCol) {
+        filtered.sort((a, b) => {
+            let va = a[sortCol], vb = b[sortCol];
+            if (typeof va === 'string') { va = va.toLowerCase(); vb = vb.toLowerCase(); }
+            return sortAsc ? (va > vb ? 1 : -1) : (va < vb ? 1 : -1);
+        });
+    }
+    if (filtered.length === 0) {
+        emptyMsg.classList.remove('hidden');
+    } else {
+        emptyMsg.classList.add('hidden');
+        filtered.forEach((player) => {
+            const tr = document.createElement('tr');
+            tr.className = 'table-row';
+            const isSelected = selectedIds.has(player.id);
+            const img = player.image ? `<img src="${player.image}" class="w-10 h-10 rounded-lg object-cover">` : `<div class="w-10 h-10 rounded-lg flex items-center justify-center text-xs font-bold" style="background: var(--bg-elevated); color: var(--accent);">${getInitials(player.name)}</div>`;
+            tr.innerHTML = `
+                <td class="px-4 py-4"><input type="checkbox" ${isSelected?'checked':''} onchange="toggleSelect(${player.id})" class="w-4 h-4 rounded" style="accent-color: var(--accent);"></td>
+                <td class="px-6 py-4"><div class="flex items-center gap-3">${img}<span class="font-bold">${player.name}</span></div></td>
+                <td class="px-6 py-4"><span class="px-3 py-1 rounded-full text-xs font-bold" style="background: var(--accent-soft); color: var(--accent);">${player.category}</span></td>
+                <td class="px-6 py-4" style="color: var(--text-secondary)">${player.position}</td>
+                <td class="px-6 py-4" style="color: var(--text-secondary)">${player.age}</td>
+                <td class="px-6 py-4" style="color: var(--text-secondary)">${player.height}سم</td>
+                <td class="px-6 py-4" style="color: var(--text-secondary)">${player.foot}</td>
+                <td class="px-6 py-4">
+                    <div class="flex justify-center gap-2">
+                        <button onclick="editPlayer(${player.id})" class="w-8 h-8 rounded-lg flex items-center justify-center transition-colors" style="background: rgba(5, 150, 105, 0.1); color: var(--primary-dark);" title="تعديل"><i class="fas fa-edit text-xs"></i></button>
+                        <button onclick="deletePlayer(${player.id})" class="w-8 h-8 rounded-lg flex items-center justify-center transition-colors" style="background: rgba(239, 68, 68, 0.1); color: var(--danger);" title="حذف"><i class="fas fa-trash text-xs"></i></button>
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+    updateBulkActions();
+}
+
+function sortTable(col) {
+    if (sortCol === col) sortAsc = !sortAsc;
+    else { sortCol = col; sortAsc = true; }
+    renderTable();
+}
+
+function toggleSelect(id) {
+    if (selectedIds.has(id)) selectedIds.delete(id);
+    else selectedIds.add(id);
+    updateBulkActions();
+}
+
+function toggleSelectAll() {
+    const checked = document.getElementById('selectAll').checked;
+    const search = document.getElementById('dashSearch').value.toLowerCase();
+    const filtered = players.filter(p => p.name.toLowerCase().includes(search));
+    if (checked) filtered.forEach(p => selectedIds.add(p.id));
+    else filtered.forEach(p => selectedIds.delete(p.id));
+    renderTable();
+}
+
+function updateBulkActions() {
+    const btn = document.getElementById('bulkDeleteBtn');
+    if (selectedIds.size > 0) { btn.classList.remove('hidden'); btn.innerHTML = `<i class="fas fa-trash ml-2"></i>حذف ${selectedIds.size} محدد`; }
+    else btn.classList.add('hidden');
+}
+
+function bulkDelete() {
+    if (!confirm(`هل أنت متأكد من حذف ${selectedIds.size} لاعب؟`)) return;
+    players = players.filter(p => !selectedIds.has(p.id));
+    selectedIds.clear();
+    persistData().then(() => { renderTable(); renderOverview(); showToast('تم حذف اللاعبين المحددين'); });
+}
+
+// ================= DRAG & DROP =================
+function handleDragOver(e) { e.preventDefault(); e.currentTarget.classList.add('drag-over'); }
+function handleDragLeave(e) { e.currentTarget.classList.remove('drag-over'); }
+function handleDrop(e) {
+    e.preventDefault(); e.currentTarget.classList.remove('drag-over');
+    const files = e.dataTransfer.files;
+    if (files.length > 0) { document.getElementById('pImage').files = files; previewImage(document.getElementById('pImage')); }
+}
+
+// ================= ADD / EDIT =================
+function previewImage(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            tempImage = e.target.result;
+            document.getElementById('imgPreview').src = e.target.result;
+            document.getElementById('imgPreviewBox').classList.remove('hidden');
+            document.getElementById('uploadContent').classList.add('hidden');
+            document.getElementById('fileLabel').textContent = input.files[0].name;
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+function resetForm() {
+    editingId = null; tempImage = null;
+    document.getElementById('editId').value = '';
+    document.getElementById('pName').value = '';
+    document.getElementById('pAge').value = '';
+    document.getElementById('pHeight').value = '';
+    document.getElementById('pImage').value = '';
+    document.getElementById('imgPreviewBox').classList.add('hidden');
+    document.getElementById('uploadContent').classList.remove('hidden');
+    document.getElementById('formTitle').textContent = 'إضافة لاعب جديد';
+    document.getElementById('submitBtnText').textContent = 'حفظ اللاعب';
+    ['skSpeed','skPass','skDribble','skDef','skPhy','skShoot'].forEach(id => {
+        document.getElementById(id).value = 70;
+        document.getElementById(id + 'Val').textContent = '70';
+    });
+}
+
+async function savePlayer(e) {
+    e.preventDefault();
+    const id = editingId || Date.now();
+    const data = {
+        id: id,
+        name: document.getElementById('pName').value,
+        category: document.getElementById('pCategory').value,
+        age: parseInt(document.getElementById('pAge').value),
+        height: parseInt(document.getElementById('pHeight').value),
+        foot: document.getElementById('pFoot').value,
+        position: document.getElementById('pPosition').value,
+        image: tempImage,
+        skills: {
+            speed: parseInt(document.getElementById('skSpeed').value),
+            pass: parseInt(document.getElementById('skPass').value),
+            dribble: parseInt(document.getElementById('skDribble').value),
+            def: parseInt(document.getElementById('skDef').value),
+            phy: parseInt(document.getElementById('skPhy').value),
+            shoot: parseInt(document.getElementById('skShoot').value)
+        }
+    };
+    if (editingId) {
+        const idx = players.findIndex(p => p.id === editingId);
+        if (idx !== -1) { if (!tempImage) data.image = players[idx].image; players[idx] = data; }
+        showToast('تم تحديث بيانات اللاعب');
+    } else {
+        players.push(data);
+        showToast('تم إضافة اللاعب بنجاح');
+    }
+    await persistData();
+    resetForm();
+    switchTab('players');
+}
+
+function editPlayer(id) {
+    const p = players.find(x => x.id === id);
+    if (!p) return;
+    editingId = id;
+    document.getElementById('editId').value = id;
+    document.getElementById('pName').value = p.name;
+    document.getElementById('pCategory').value = p.category;
+    document.getElementById('pAge').value = p.age;
+    document.getElementById('pHeight').value = p.height;
+    document.getElementById('pFoot').value = p.foot;
+    document.getElementById('pPosition').value = p.position;
+    document.getElementById('skSpeed').value = p.skills.speed; document.getElementById('skSpeedVal').textContent = p.skills.speed;
+    document.getElementById('skPass').value = p.skills.pass; document.getElementById('skPassVal').textContent = p.skills.pass;
+    document.getElementById('skDribble').value = p.skills.dribble; document.getElementById('skDribbleVal').textContent = p.skills.dribble;
+    document.getElementById('skDef').value = p.skills.def; document.getElementById('skDefVal').textContent = p.skills.def;
+    document.getElementById('skPhy').value = p.skills.phy; document.getElementById('skPhyVal').textContent = p.skills.phy;
+    document.getElementById('skShoot').value = p.skills.shoot; document.getElementById('skShootVal').textContent = p.skills.shoot;
+    if (p.image) {
+        document.getElementById('imgPreview').src = p.image;
+        document.getElementById('imgPreviewBox').classList.remove('hidden');
+        document.getElementById('uploadContent').classList.add('hidden');
+        document.getElementById('fileLabel').textContent = 'صورة محفوظة - اختر للتغيير';
+        tempImage = p.image;
+    } else {
+        document.getElementById('imgPreviewBox').classList.add('hidden');
+        document.getElementById('uploadContent').classList.remove('hidden');
+        tempImage = null;
+    }
+    document.getElementById('formTitle').textContent = 'تعديل بيانات اللاعب';
+    document.getElementById('submitBtnText').textContent = 'تحديث البيانات';
+    switchTab('add');
+}
+
+async function deletePlayer(id) {
+    if (confirm('هل أنت متأكد من حذف هذا اللاعب؟ لا يمكن التراجع.')) {
+        players = players.filter(p => p.id !== id);
+        selectedIds.delete(id);
+        await persistData();
+        renderTable();
+        showToast('تم حذف اللاعب');
+    }
+}
+
+// ================= SITE SETTINGS =================
+function loadSiteSettings() {
+    document.getElementById('sName').value = settings.siteName;
+    document.getElementById('sSub').value = settings.siteSub;
+    document.getElementById('sHeroTitle').value = settings.heroTitle;
+    document.getElementById('sHeroSub').value = settings.heroSubtitle;
+    document.getElementById('sHeroDesc').value = settings.heroDesc;
+    document.getElementById('sAboutDesc').value = settings.aboutDesc;
+    document.getElementById('sWhatsapp').value = settings.whatsapp;
+    document.getElementById('sAudio').value = settings.audioUrl;
+    // Show current logo if exists
+    showCurrentLogo();
+    // Reset logo upload
+    tempLogo = null;
+    document.getElementById('logoPreviewBox').classList.add('hidden');
+    document.getElementById('logoUploadContent').classList.remove('hidden');
+}
+
+async function saveSiteSettings(e) {
+    e.preventDefault();
+    settings.siteName = document.getElementById('sName').value;
+    settings.siteSub = document.getElementById('sSub').value;
+    settings.heroTitle = document.getElementById('sHeroTitle').value;
+    settings.heroSubtitle = document.getElementById('sHeroSub').value;
+    settings.heroDesc = document.getElementById('sHeroDesc').value;
+    settings.aboutDesc = document.getElementById('sAboutDesc').value;
+    settings.whatsapp = document.getElementById('sWhatsapp').value;
+    settings.audioUrl = document.getElementById('sAudio').value;
+    if (tempLogo) settings.logo = tempLogo;
+    await persistData();
+    showToast('تم حفظ إعدادات الموقع بنجاح');
+}
+
+async function resetSiteSettings() {
+    settings = getDefaultSettings();
+    await persistData();
+    loadSiteSettings();
+    showToast('تم إعادة تعيين الإعدادات');
+}
+
+// ================= SETTINGS =================
+function exportData() {
+    const blob = new Blob([JSON.stringify(players, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'iraq_academy_' + new Date().toISOString().slice(0,10) + '.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('تم تصدير البيانات');
+}
+function importData(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async function(e) {
+        try {
+            const data = JSON.parse(e.target.result);
+            if (Array.isArray(data)) {
+                players = data;
+                await persistData();
+                showToast('تم استيراد البيانات بنجاح');
+            } else { showToast('ملف غير صالح', 'error'); }
+        } catch { showToast('خطأ في قراءة الملف', 'error'); }
+    };
+    reader.readAsText(file);
+    input.value = '';
+}
+async function clearAll() {
+    if (confirm('تحذير! سيتم حذف جميع اللاعبين. هل أنت متأكد؟')) {
+        players = [];
+        selectedIds.clear();
+        await persistData();
+        showToast('تم مسح جميع البيانات');
+    }
+}
+
+// ================= AUDIO MANAGEMENT =================
+function loadAudioSettings() {
+    document.getElementById('audioUrlInput').value = settings.audioUrl || '';
+    document.getElementById('audioNameInput').value = settings.audioName || 'موسيقى حماسية';
+    updateAudioPreview();
+}
+
+async function saveAudioSettings() {
+    const url = document.getElementById('audioUrlInput').value.trim();
+    const name = document.getElementById('audioNameInput').value.trim();
+    settings.audioUrl = url;
+    settings.audioName = name;
+    await persistData();
+    updateAudioPreview();
+    showToast('تم حفظ إعدادات الصوت');
+}
+
+function testAudio() {
+    const url = document.getElementById('audioUrlInput').value.trim();
+    if (!url) { showToast('أدخل رابط أولاً', 'warning'); return; }
+    window.open(url, '_blank');
+}
+
+async function clearAudio() {
+    settings.audioUrl = '';
+    settings.audioName = '';
+    document.getElementById('audioUrlInput').value = '';
+    document.getElementById('audioNameInput').value = '';
+    await persistData();
+    updateAudioPreview();
+    showToast('تم حذف الأغنية');
+}
+
+function updateAudioPreview() {
+    const preview = document.getElementById('audioPreview');
+    const text = document.getElementById('audioPreviewText');
+    if (settings.audioUrl) {
+        preview.classList.remove('hidden');
+        text.textContent = (settings.audioName || 'أغنية بدون اسم') + ' — ' + settings.audioUrl.substring(0, 40) + '...';
+    } else {
+        preview.classList.add('hidden');
+    }
+}
+
+// ================= LOGO MANAGEMENT =================
+let tempLogo = null;
+
+function handleLogoDragOver(e) { e.preventDefault(); e.currentTarget.classList.add('drag-over'); }
+function handleLogoDragLeave(e) { e.currentTarget.classList.remove('drag-over'); }
+function handleLogoDrop(e) {
+    e.preventDefault(); e.currentTarget.classList.remove('drag-over');
+    const files = e.dataTransfer.files;
+    if (files.length > 0) { document.getElementById('logoInput').files = files; previewLogo(document.getElementById('logoInput')); }
+}
+
+function previewLogo(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            tempLogo = e.target.result;
+            document.getElementById('logoPreviewImg').src = e.target.result;
+            document.getElementById('logoPreviewBox').classList.remove('hidden');
+            document.getElementById('logoUploadContent').classList.add('hidden');
+            document.getElementById('logoFileLabel').textContent = input.files[0].name;
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+function showCurrentLogo() {
+    const box = document.getElementById('logoCurrentBox');
+    const img = document.getElementById('logoCurrentImg');
+    if (settings.logo) {
+        img.src = settings.logo;
+        box.classList.remove('hidden');
+    } else {
+        box.classList.add('hidden');
+    }
+}
+
+// ================= TOAST =================
+function showToast(msg, type='success') {
+    const toast = document.getElementById('toast');
+    const icon = document.getElementById('toastIcon');
+    document.getElementById('toastMsg').textContent = msg;
+    if (type === 'error') { icon.className = 'fas fa-exclamation-circle text-xl'; icon.style.color = 'var(--danger)'; toast.querySelector('div').style.borderColor = 'rgba(239,68,68,0.3)'; }
+    else if (type === 'warning') { icon.className = 'fas fa-exclamation-triangle text-xl'; icon.style.color = 'var(--gold)'; toast.querySelector('div').style.borderColor = 'rgba(245,158,11,0.3)'; }
+    else { icon.className = 'fas fa-check-circle text-xl'; icon.style.color = 'var(--accent)'; toast.querySelector('div').style.borderColor = 'rgba(16,185,129,0.3)'; }
+    toast.classList.remove('translate-y-24', 'opacity-0');
+    setTimeout(() => toast.classList.add('translate-y-24', 'opacity-0'), 3000);
+}
+
+// ================= INIT =================
+document.addEventListener('DOMContentLoaded', async () => {
+    initThree();
+    await loadData();
+    document.querySelectorAll('[data-animate]').forEach(el => observer.observe(el));
+    setTimeout(() => document.getElementById('loadingScreen').classList.add('hidden'), 1000);
+});
+</script>
+</body>
+</html>
